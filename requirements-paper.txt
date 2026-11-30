@@ -1,0 +1,4 @@
+# Only needed to rebuild the PDF paper (python build_paper.py); not needed for experiments.
+-r requirements.txt
+Markdown==3.11.4
+# PDF printing uses Microsoft Edge (preinstalled on Windows 10/11); no Python package needed.

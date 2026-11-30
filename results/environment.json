@@ -1,0 +1,124 @@
+{
+  "python": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+  "os": "Windows-11-10.0.26200-SP0",
+  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "logical_cpus": 12,
+  "pennylane": "0.45.1",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "scikit_learn": "1.9.1",
+  "matplotlib": "3.11.2",
+  "scipy": "1.18.1",
+  "config": {
+    "PROJECT_DIR": ".",
+    "RESULTS_DIR": "results",
+    "PLOTS_DIR": "plots",
+    "PARAMS_DIR": "results/params",
+    "SEEDS": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "TEST_SIZE": 0.2,
+    "BASE_QUBITS": 4,
+    "BASE_DEPTH": 3,
+    "BASE_NOISE": 0.0,
+    "DEPTH_GRID": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      8
+    ],
+    "NOISE_GRID": [
+      0.0,
+      0.001,
+      0.005,
+      0.01,
+      0.02,
+      0.05,
+      0.1
+    ],
+    "NOISE_DEPTH_NOISE_GRID": [
+      0.0,
+      0.001,
+      0.005,
+      0.01,
+      0.02
+    ],
+    "QUBIT_GRID": [
+      2,
+      4,
+      6,
+      8
+    ],
+    "CLASSICAL_FEATURE_GRID": [
+      2,
+      4,
+      6,
+      8
+    ],
+    "BP_QUBITS": [
+      2,
+      4,
+      6,
+      8
+    ],
+    "BP_DEPTHS": [
+      1,
+      2,
+      4,
+      8,
+      12,
+      16,
+      20
+    ],
+    "BP_SAMPLES": 200,
+    "BP_COSTS": [
+      "local",
+      "global"
+    ],
+    "BPN_QUBITS": 4,
+    "BPN_DEPTHS": [
+      1,
+      2,
+      4,
+      8,
+      12,
+      16,
+      20
+    ],
+    "BPN_NOISE": [
+      0.0,
+      0.001,
+      0.005,
+      0.01,
+      0.02,
+      0.05,
+      0.1
+    ],
+    "BPN_SAMPLES": 100,
+    "INPUT_NOISE_SIGMAS": [
+      0.0,
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.5
+    ],
+    "INPUT_NOISE_REPEATS": 20,
+    "EPOCHS": 30,
+    "BATCH_SIZE": 32,
+    "LEARNING_RATE": 0.05,
+    "ADAM_BETAS": [
+      0.9,
+      0.999
+    ],
+    "ADAM_EPS": 1e-08,
+    "MLP_HIDDEN": 4,
+    "N_WORKERS": 6
+  }
+}

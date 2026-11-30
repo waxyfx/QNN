@@ -1,0 +1,206 @@
+=== Classical vs quantum (4 features) ===
+
+=== Noise vs p=0 (4 qubits, L=3, default.mixed) ===
+p=0.001  Δacc=-0.18 pp (p-val 0.374)  Δloss=+0.0025 (p-val 0.000579)  substantial=False
+p=0.005  Δacc=-0.70 pp (p-val 0.374)  Δloss=+0.0119 (p-val 0.000323)  substantial=False
+p=0.01   Δacc=+0.00 pp (p-val 1)  Δloss=+0.0234 (p-val 0.000181)  substantial=False
+p=0.02   Δacc=+0.18 pp (p-val 0.799)  Δloss=+0.0460 (p-val 0.000154)  substantial=False
+p=0.05   Δacc=-1.93 pp (p-val 0.0196)  Δloss=+0.0929 (p-val 0.000361)  substantial=False
+p=0.1    Δacc=-5.79 pp (p-val 0.00546)  Δloss=+0.1705 (p-val 0.000145)  substantial=True
+First noise level meeting the pre-registered 'substantial degradation' criterion: 0.1
+Sanity: |acc(default.mixed,p=0) - acc(default.qubit)| max over seeds = 0.00e+00
+
+=== Noise-induced gradient damping: ratio = |g|(p)/|g|(0); k_eff from ratio=(1-4p/3)^k_eff ===
+                                 source  depth  noise  grad_ratio  single_qubit_bound   k_eff  acc_drop
+training (grad at init, full train set)      1  0.001      0.9972              0.9987  2.0646    0.0018
+training (grad at init, full train set)      1  0.005      0.9866              0.9933  2.0129    0.0018
+training (grad at init, full train set)      1  0.010      0.9741              0.9867  1.9576    0.0000
+training (grad at init, full train set)      1  0.020      0.9507              0.9733  1.8694    0.0018
+training (grad at init, full train set)      2  0.001      0.9893              0.9973  8.0979    0.0018
+training (grad at init, full train set)      2  0.005      0.9481              0.9867  7.9614    0.0053
+training (grad at init, full train set)      2  0.010      0.9005              0.9735  7.8057    0.0053
+training (grad at init, full train set)      2  0.020      0.8158              0.9474  7.5338    0.0105
+training (grad at init, full train set)      3  0.001      0.9863              0.9960 10.3328    0.0018
+training (grad at init, full train set)      3  0.005      0.9360              0.9801  9.8893    0.0070
+training (grad at init, full train set)      3  0.010      0.8782              0.9605  9.6787    0.0000
+training (grad at init, full train set)      3  0.020      0.7795              0.9221  9.2161   -0.0018
+training (grad at init, full train set)      4  0.001      0.9828              0.9947 13.0000    0.0018
+training (grad at init, full train set)      4  0.005      0.9191              0.9736 12.6086   -0.0035
+training (grad at init, full train set)      4  0.010      0.8510              0.9477 12.0169    0.0018
+training (grad at init, full train set)      4  0.020      0.7349              0.8975 11.3943    0.0035
+training (grad at init, full train set)      6  0.001      0.9782              0.9920 16.5487   -0.0018
+training (grad at init, full train set)      6  0.005      0.8971              0.9607 16.2264    0.0105
+training (grad at init, full train set)      6  0.010      0.8071              0.9226 15.9640    0.0070
+training (grad at init, full train set)      6  0.020      0.6537              0.8503 15.7307    0.0281
+training (grad at init, full train set)      8  0.001      0.9638              0.9894 27.6021    0.0018
+training (grad at init, full train set)      8  0.005      0.8336              0.9479 27.2092    0.0158
+training (grad at init, full train set)      8  0.010      0.6980              0.8982 26.7808    0.0281
+training (grad at init, full train set)      8  0.020      0.4945              0.8056 26.0578    0.0351
+        random parameters (no training)      1  0.001      0.9987              0.9987  1.0000       NaN
+        random parameters (no training)      1  0.005      0.9933              0.9933  1.0000       NaN
+        random parameters (no training)      1  0.010      0.9867              0.9867  1.0000       NaN
+        random parameters (no training)      1  0.020      0.9733              0.9733  1.0000       NaN
+        random parameters (no training)      1  0.050      0.9333              0.9333  1.0000       NaN
+        random parameters (no training)      1  0.100      0.8667              0.8667  1.0000       NaN
+        random parameters (no training)      2  0.001      0.9947              0.9973  4.0000       NaN
+        random parameters (no training)      2  0.005      0.9736              0.9867  4.0000       NaN
+        random parameters (no training)      2  0.010      0.9477              0.9735  4.0000       NaN
+        random parameters (no training)      2  0.020      0.8975              0.9474  4.0000       NaN
+        random parameters (no training)      2  0.050      0.7588              0.8711  4.0000       NaN
+        random parameters (no training)      2  0.100      0.5642              0.7511  4.0000       NaN
+        random parameters (no training)      4  0.001      0.9865              0.9947 10.2023       NaN
+        random parameters (no training)      4  0.005      0.9341              0.9736 10.1929       NaN
+        random parameters (no training)      4  0.010      0.8722              0.9477 10.1857       NaN
+        random parameters (no training)      4  0.020      0.7597              0.8975 10.1696       NaN
+        random parameters (no training)      4  0.050      0.4974              0.7588 10.1209       NaN
+        random parameters (no training)      4  0.100      0.2381              0.5642 10.0290       NaN
+        random parameters (no training)      8  0.001      0.9710              0.9894 22.0848       NaN
+        random parameters (no training)      8  0.005      0.8628              0.9479 22.0639       NaN
+        random parameters (no training)      8  0.010      0.7439              0.8982 22.0386       NaN
+        random parameters (no training)      8  0.020      0.5519              0.8056 21.9893       NaN
+        random parameters (no training)      8  0.050      0.2218              0.5758 21.8308       NaN
+        random parameters (no training)      8  0.100      0.0458              0.3183 21.5430       NaN
+        random parameters (no training)     12  0.001      0.9552              0.9841 34.3264       NaN
+        random parameters (no training)     12  0.005      0.7950              0.9229 34.2989       NaN
+        random parameters (no training)     12  0.010      0.6313              0.8512 34.2627       NaN
+        random parameters (no training)     12  0.020      0.3969              0.7230 34.1855       NaN
+        random parameters (no training)     12  0.050      0.0962              0.4370 33.9342       NaN
+        random parameters (no training)     12  0.100      0.0083              0.1796 33.4752       NaN
+        random parameters (no training)     16  0.001      0.9400              0.9789 46.4065       NaN
+        random parameters (no training)     16  0.005      0.7334              0.8985 46.3596       NaN
+        random parameters (no training)     16  0.010      0.5371              0.8067 46.3014       NaN
+        random parameters (no training)     16  0.020      0.2870              0.6489 46.1834       NaN
+        random parameters (no training)     16  0.050      0.0424              0.3316 45.8153       NaN
+        random parameters (no training)     16  0.100      0.0016              0.1013 45.1509       NaN
+        random parameters (no training)     20  0.010      0.4575              0.7646 58.2646       NaN
+        random parameters (no training)     20  0.005      0.6769              0.8748 58.3412       NaN
+        random parameters (no training)     20  0.001      0.9250              0.9737 58.3985       NaN
+        random parameters (no training)     20  0.020      0.2079              0.5824 58.1155       NaN
+        random parameters (no training)     20  0.050      0.0188              0.2516 57.6304       NaN
+        random parameters (no training)     20  0.100      0.0003              0.0572 56.7533       NaN
+H3 check p=0.001: Spearman(depth, accuracy drop) = -0.03 (p=0.954)
+H3 check p=0.005: Spearman(depth, accuracy drop) = +0.66 (p=0.156)
+H3 check p=0.01: Spearman(depth, accuracy drop) = +0.78 (p=0.0657)
+H3 check p=0.02: Spearman(depth, accuracy drop) = +0.71 (p=0.111)
+random-θ gradient ratio vs depth p=0.001: Spearman = -1.00 (p=0); k_eff/L median = 2.76
+random-θ gradient ratio vs depth p=0.005: Spearman = -1.00 (p=0); k_eff/L median = 2.76
+random-θ gradient ratio vs depth p=0.01: Spearman = -1.00 (p=0); k_eff/L median = 2.75
+random-θ gradient ratio vs depth p=0.02: Spearman = -1.00 (p=0); k_eff/L median = 2.75
+random-θ gradient ratio vs depth p=0.05: Spearman = -1.00 (p=0); k_eff/L median = 2.73
+random-θ gradient ratio vs depth p=0.1: Spearman = -1.00 (p=0); k_eff/L median = 2.69
+
+=== Noise × depth interaction: y = b0 + b1·L + b2·p + b3·L·p + seed FE ===
+              target     subset        term     coef      se  ci95_low  ci95_high  p_value  dof      R2
+            accuracy all depths   intercept  0.77185 0.02043   0.73147    0.81223  0.00000  142 0.33804
+            accuracy all depths     depth L  0.02159 0.00355   0.01458    0.02860  0.00000  142 0.33804
+            accuracy all depths noise p (%)  0.00460 0.01610  -0.02722    0.03642  0.77552  142 0.33804
+            accuracy all depths   L × p (%) -0.00268 0.00346  -0.00952    0.00415  0.43924  142 0.33804
+            accuracy  depth ≥ 2   intercept  0.88830 0.00722   0.87401    0.90260  0.00000  117 0.61417
+            accuracy  depth ≥ 2     depth L  0.00254 0.00122   0.00013    0.00495  0.03886  117 0.61417
+            accuracy  depth ≥ 2 noise p (%)  0.00662 0.00602  -0.00531    0.01854  0.27431  117 0.61417
+            accuracy  depth ≥ 2   L × p (%) -0.00302 0.00119  -0.00537   -0.00068  0.01203  117 0.61417
+                loss all depths   intercept  0.51874 0.02141   0.47642    0.56106  0.00000  142 0.31962
+                loss all depths     depth L -0.02423 0.00372  -0.03158   -0.01688  0.00000  142 0.31962
+                loss all depths noise p (%) -0.00427 0.01687  -0.03762    0.02908  0.80064  142 0.31962
+                loss all depths   L × p (%)  0.00787 0.00362   0.00071    0.01504  0.03152  142 0.31962
+                loss  depth ≥ 2   intercept  0.39323 0.00304   0.38721    0.39925  0.00000  117 0.92419
+                loss  depth ≥ 2     depth L -0.00247 0.00051  -0.00348   -0.00145  0.00000  117 0.92419
+                loss  depth ≥ 2 noise p (%) -0.00060 0.00254  -0.00562    0.00443  0.81430  117 0.92419
+                loss  depth ≥ 2   L × p (%)  0.00725 0.00050   0.00626    0.00824  0.00000  117 0.92419
+log10 grad_init_mean all depths   intercept -1.69849 0.04863  -1.79462   -1.60236  0.00000  142 0.29771
+log10 grad_init_mean all depths     depth L  0.04572 0.00844   0.02903    0.06242  0.00000  142 0.29771
+log10 grad_init_mean all depths noise p (%)  0.00450 0.03832  -0.07126    0.08025  0.90675  142 0.29771
+log10 grad_init_mean all depths   L × p (%) -0.01798 0.00823  -0.03425   -0.00170  0.03061  142 0.29771
+log10 grad_init_mean  depth ≥ 2   intercept -1.63910 0.05610  -1.75020   -1.52800  0.00000  117 0.32047
+log10 grad_init_mean  depth ≥ 2     depth L  0.02943 0.00945   0.01071    0.04815  0.00233  117 0.32047
+log10 grad_init_mean  depth ≥ 2 noise p (%)  0.00432 0.04682  -0.08839    0.09704  0.92657  117 0.32047
+log10 grad_init_mean  depth ≥ 2   L × p (%) -0.01795 0.00922  -0.03620    0.00030  0.05387  117 0.32047
+
+=== Trained-model gradient at init vs qubits (L=3): ln|g| slope = -0.307 per qubit (×0.54 per +2 qubits), R²=0.985
+
+=== Barren plateau: log2 Var vs n slopes (−1 ⇒ Var ∝ 2^-n) ===
+  cost  depth  var_grad_log2_slope  var_grad_R2  var_cost_log2_slope  var_cost_R2  var_cost_over_haar_n8
+global      1               -0.509        1.000               -0.493        0.994                 16.764
+global      2               -0.861        0.998               -0.855        0.991                  2.261
+global      4               -0.979        0.999               -0.927        1.000                  1.028
+global      8               -0.968        1.000               -0.965        0.996                  0.933
+global     12               -0.961        1.000               -0.941        1.000                  1.086
+global     16               -0.956        1.000               -0.963        1.000                  1.033
+global     20               -0.959        1.000               -0.956        0.998                  1.000
+ local      1               -0.822        0.995               -1.030        0.998                  1.920
+ local      2               -0.915        1.000               -1.029        0.999                  1.033
+ local      4               -0.937        1.000               -0.913        1.000                  1.040
+ local      8               -0.963        1.000               -0.911        0.999                  1.118
+ local     12               -0.959        1.000               -0.960        0.996                  0.902
+ local     16               -0.951        0.999               -0.955        1.000                  1.114
+ local     20               -0.955        1.000               -0.925        0.997                  1.191
+Var(C) / Haar value 1/(2^n+1) for depth ≥ 12: min 0.89, max 1.19, mean 1.03
+Local cost, L=1: Var(C) vs analytic (1/2)^(n-1): n=2: 0.5617 vs 0.5000, n=4: 0.1116 vs 0.1250, n=6: 0.0300 vs 0.0312, n=8: 0.0075 vs 0.0078
+
+=== Input-noise robustness: accuracy drop vs σ=0 ===
+σ=0.05: MLP drop 0.52 pp, QNN drop 0.09 pp, paired p=0.447
+σ=0.1: MLP drop 1.81 pp, QNN drop 0.50 pp, paired p=0.0839
+σ=0.2: MLP drop 5.64 pp, QNN drop 1.70 pp, paired p=0.0119
+σ=0.3: MLP drop 11.90 pp, QNN drop 3.57 pp, paired p=0.00209
+σ=0.5: MLP drop 19.94 pp, QNN drop 9.21 pp, paired p=0.0018
+
+=== All paired tests ===
+              a               b         metric  n_seeds  mean_a  mean_b  diff_a_minus_b  diff_ci95  p_value
+      MLP 4-4-1   QNN 4q L3 p=0       accuracy        5  0.9649  0.8860          0.0789     0.0385   0.0047
+      MLP 4-4-1   QNN 4q L3 p=0           loss        5  0.0964  0.3598         -0.2634     0.0269   0.0000
+      MLP 4-4-1   QNN 4q L3 p=0  training_time        5  0.7570 16.3841        -15.6272     0.3139   0.0000
+        MLP n=2  QNN n=2 L3 p=0       accuracy        5  0.9474  0.8860          0.0614     0.0172   0.0006
+        MLP n=4  QNN n=4 L3 p=0       accuracy        5  0.9649  0.8860          0.0789     0.0385   0.0047
+        MLP n=6  QNN n=6 L3 p=0       accuracy        5  0.9684  0.8877          0.0807     0.0525   0.0129
+        MLP n=8  QNN n=8 L3 p=0       accuracy        5  0.9719  0.8825          0.0895     0.0210   0.0003
+            L=2             L=1       accuracy        5  0.8912  0.6684          0.2228     0.0478   0.0002
+            L=2             L=1           loss        5  0.3740  0.6160         -0.2420     0.0293   0.0000
+            L=2             L=1 grad_init_mean        5  0.0520  0.0208          0.0312     0.0491   0.1528
+            L=3             L=2       accuracy        5  0.8860  0.8912         -0.0053     0.0332   0.6827
+            L=3             L=2           loss        5  0.3598  0.3740         -0.0142     0.0246   0.1839
+            L=3             L=2 grad_init_mean        5  0.0353  0.0520         -0.0167     0.0401   0.3129
+            L=4             L=3       accuracy        5  0.8877  0.8860          0.0018     0.0312   0.8835
+            L=4             L=3           loss        5  0.3574  0.3598         -0.0024     0.0087   0.4865
+            L=4             L=3 grad_init_mean        5  0.0286  0.0353         -0.0067     0.0138   0.2501
+            L=6             L=4       accuracy        5  0.9018  0.8877          0.0140     0.0509   0.4862
+            L=6             L=4           loss        5  0.3539  0.3574         -0.0035     0.0082   0.3064
+            L=6             L=4 grad_init_mean        5  0.0414  0.0286          0.0127     0.0195   0.1445
+            L=8             L=6       accuracy        5  0.9018  0.9018          0.0000     0.0408   1.0000
+            L=8             L=6           loss        5  0.3505  0.3539         -0.0034     0.0068   0.2360
+            L=8             L=6 grad_init_mean        5  0.0590  0.0414          0.0176     0.0196   0.0674
+            L=4             L=2       accuracy        5  0.8877  0.8912         -0.0035     0.0491   0.8523
+            L=4             L=2           loss        5  0.3574  0.3740         -0.0166     0.0230   0.1155
+            L=6             L=2       accuracy        5  0.9018  0.8912          0.0105     0.0373   0.4766
+            L=6             L=2           loss        5  0.3539  0.3740         -0.0201     0.0176   0.0338
+            L=8             L=2       accuracy        5  0.9018  0.8912          0.0105     0.0465   0.5635
+            L=8             L=2           loss        5  0.3505  0.3740         -0.0235     0.0198   0.0302
+        p=0.001             p=0       accuracy        5  0.8842  0.8860         -0.0018     0.0049   0.3739
+        p=0.001             p=0           loss        5  0.3623  0.3598          0.0025     0.0007   0.0006
+        p=0.001             p=0 grad_init_mean        5  0.0348  0.0353         -0.0005     0.0005   0.0467
+        p=0.005             p=0       accuracy        5  0.8789  0.8860         -0.0070     0.0195   0.3739
+        p=0.005             p=0           loss        5  0.3716  0.3598          0.0119     0.0029   0.0003
+        p=0.005             p=0 grad_init_mean        5  0.0331  0.0353         -0.0023     0.0020   0.0371
+         p=0.01             p=0       accuracy        5  0.8860  0.8860          0.0000     0.0154   1.0000
+         p=0.01             p=0           loss        5  0.3832  0.3598          0.0234     0.0049   0.0002
+         p=0.01             p=0 grad_init_mean        5  0.0310  0.0353         -0.0043     0.0037   0.0320
+         p=0.02             p=0       accuracy        5  0.8877  0.8860          0.0018     0.0179   0.7990
+         p=0.02             p=0           loss        5  0.4058  0.3598          0.0460     0.0092   0.0002
+         p=0.02             p=0 grad_init_mean        5  0.0275  0.0353         -0.0078     0.0060   0.0231
+         p=0.05             p=0       accuracy        5  0.8667  0.8860         -0.0193     0.0142   0.0196
+         p=0.05             p=0           loss        5  0.4527  0.3598          0.0929     0.0230   0.0004
+         p=0.05             p=0 grad_init_mean        5  0.0201  0.0353         -0.0152     0.0096   0.0118
+          p=0.1             p=0       accuracy        5  0.8281  0.8860         -0.0579     0.0294   0.0055
+          p=0.1             p=0           loss        5  0.5303  0.3598          0.1705     0.0334   0.0001
+          p=0.1             p=0 grad_init_mean        5  0.0119  0.0353         -0.0234     0.0120   0.0057
+      MLP 4-4-1       QNN p=0.1       accuracy        5  0.9649  0.8281          0.1368     0.0323   0.0003
+            n=4             n=2       accuracy        5  0.8860  0.8860         -0.0000     0.0400   1.0000
+            n=4             n=2 grad_init_mean        5  0.0353  0.0526         -0.0172     0.0352   0.2450
+            n=6             n=2       accuracy        5  0.8877  0.8860          0.0018     0.0642   0.9431
+            n=6             n=2 grad_init_mean        5  0.0157  0.0526         -0.0369     0.0267   0.0185
+            n=8             n=2       accuracy        5  0.8825  0.8860         -0.0035     0.0284   0.7489
+            n=8             n=2 grad_init_mean        5  0.0089  0.0526         -0.0437     0.0310   0.0174
+MLP drop σ=0.05 QNN drop σ=0.05  accuracy_drop        5  0.0052  0.0009          0.0043     0.0142   0.4465
+ MLP drop σ=0.1  QNN drop σ=0.1  accuracy_drop        5  0.0181  0.0050          0.0131     0.0159   0.0839
+ MLP drop σ=0.2  QNN drop σ=0.2  accuracy_drop        5  0.0564  0.0170          0.0394     0.0250   0.0119
+ MLP drop σ=0.3  QNN drop σ=0.3  accuracy_drop        5  0.1190  0.0357          0.0833     0.0326   0.0021
+ MLP drop σ=0.5  QNN drop σ=0.5  accuracy_drop        5  0.1994  0.0921          0.1073     0.0403   0.0018

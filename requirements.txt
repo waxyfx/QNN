@@ -1,0 +1,10 @@
+# Exact versions used to produce the results (Python 3.14.0, Windows 11).
+# Direct dependencies:
+pennylane==0.45.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+pandas==3.1.1
+numpy==2.5.5
+# Pinned because they affect numerical results (gradients, statistics):
+autograd==1.8.0
+scipy==1.18.1
