@@ -1,14 +1,14 @@
 """
-plots.py — все графики строятся ТОЛЬКО из CSV в results/.
+plots.py — every figure is built ONLY from the CSV files in results/.
 
-Единый стиль: одинаковые цвета для одних и тех же сущностей
-(QNN — синий, MLP — оранжевый, majority baseline — серая пунктирная линия),
-error bars = ±1 std по seed, каждый график сохраняется в PNG и PDF.
-Упорядоченные величины (глубина, число кубитов) — оттенки одного цвета (светлый→тёмный).
+Consistent style: the same entity always has the same colour
+(QNN blue, MLP orange, majority baseline dashed grey);
+error bars = ±1 std over seeds; every figure is saved as PNG and PDF.
+Ordered quantities (depth, number of qubits) use shades of one hue (light → dark).
 """
 import matplotlib
 
-matplotlib.use("Agg")      # рисуем в файл, без окна
+matplotlib.use("Agg")      # render to files, no window
 import matplotlib.pyplot as plt
 import numpy as onp
 import pandas as pd
@@ -225,8 +225,8 @@ def heatmaps():
         fig, ax = plt.subplots(figsize=(6.6, 4.4))
         is_log = col.startswith("grad")
         data = onp.log10(piv.values) if is_log else piv.values
-        # Цветовая шкала по строкам L ≥ 2: строка L = 1 (почти необученная модель) иначе
-        # забирает весь диапазон. Значения L = 1 выходят за шкалу и подписаны числами.
+        # Colour scale fitted to rows L ≥ 2: otherwise the L = 1 row (a model that barely
+        # learns) takes the whole range. L = 1 values are off-scale and annotated as numbers.
         rows2 = data[onp.asarray(piv.index) >= 2]
         lo, hi = onp.nanmin(rows2), onp.nanmax(rows2)
         im = ax.imshow(data, cmap="Blues", aspect="auto", origin="lower", vmin=lo, vmax=hi)
@@ -372,7 +372,7 @@ def barren_plots():
         fig.savefig(P / "gradient_vs_depth_barren.png"); fig.savefig(P / "gradient_vs_depth_barren.pdf")
         plt.close(fig); print("  saved gradient_vs_depth_barren")
 
-        # Концентрация самой функции стоимости + теоретическое значение для Haar-случайных схем
+        # Concentration of the cost itself + the theoretical value for Haar-random circuits
         fig, ax = plt.subplots(figsize=(6.8, 4.4))
         d = b[b.cost == "local"]
         for c, depth in zip(seq_colors(len(ds)), ds):
@@ -392,7 +392,7 @@ def barren_plots():
         noises = sorted(p for p in bn.noise.unique() if p > 0)
         ref = bn[bn.noise == 0].set_index("depth")["mean_abs_grad"]
         n = int(bn.n_qubits.iloc[0])
-        wbar = 0.75 * n * 4 ** n / (4 ** n - 1)   # средний вес случайной не-единичной Паули-строки
+        wbar = 0.75 * n * 4 ** n / (4 ** n - 1)   # mean weight of a random non-identity Pauli string
         fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.4))
         ax = axes[0]
         for c, p in zip(seq_colors(len(noises), "Blues"), noises):
@@ -423,7 +423,7 @@ def barren_plots():
 
 
 def circuit_diagram():
-    """Схема одного слоя QNN (n = 4, L = 1, с шумом), нарисованная PennyLane."""
+    """Diagram of one QNN layer (n = 4, L = 1, with noise), drawn by PennyLane."""
     import pennylane as qml
     from pennylane import numpy as pnp
     from quantum_model import QNN
@@ -431,7 +431,7 @@ def circuit_diagram():
     w = pnp.zeros(m.param_shape(), requires_grad=True)
     X = pnp.zeros((1, 4), requires_grad=False)
     fig, ax = qml.draw_mpl(m._circuit, decimals=None, style="black_white")(X, w)
-    # Подписи: кодирующий RY(xᵢ) отличаем от обучаемых RY(θ), RZ(θ); канал шума — Dₚ
+    # Labels: distinguish the encoding RY(xᵢ) from the trainable RY(θ), RZ(θ); noise channel = Dₚ
     ry = sorted({round(t.get_position()[0], 3) for t in ax.texts if t.get_text() == "RY"})
     for t in ax.texts:
         s, x = t.get_text(), round(t.get_position()[0], 3)

@@ -1,8 +1,8 @@
 """
-metrics.py — функции качества и статистики.
+metrics.py — performance metrics and statistics.
 
-Используется scipy.stats (scipy уже установлен как зависимость scikit-learn,
-новых пакетов не добавляется) — для парного t-теста и линейной регрессии.
+scipy.stats is used for the paired t-test and linear regression (SciPy is already
+installed as a dependency of scikit-learn; no extra package is needed).
 """
 import numpy as onp
 import pandas as pd
@@ -13,10 +13,10 @@ EPS = 1e-7
 
 
 def bce_loss(p, y):
-    """Binary cross-entropy, среднее по батчу.
+    """Binary cross-entropy, averaged over the batch.
 
-    p обрезается в [EPS, 1-EPS]: иначе при p = 0 или 1 получится log(0) = -inf.
-    (У QNN p = (1+<Z>)/2 вполне может стать ровно 0 или 1.)
+    p is clipped to [EPS, 1-EPS]; otherwise p = 0 or 1 would give log(0) = -inf.
+    (For the QNN, p = (1+<Z>)/2 can be exactly 0 or 1.)
     """
     p = pnp.clip(p, EPS, 1 - EPS)
     return -pnp.mean(y * pnp.log(p) + (1 - y) * pnp.log(1 - p))
@@ -28,17 +28,16 @@ def accuracy(p, y) -> float:
 
 
 def grad_stats(grad):
-    """mean(|g|) и std(g) по всем параметрам одного градиента."""
+    """mean(|g|) and std(g) over all parameters of one gradient."""
     g = onp.asarray(grad).ravel()
     return float(onp.mean(onp.abs(g))), float(onp.std(g))
 
 
 def ci95_halfwidth(std, count):
-    """Полуширина 95% доверительного интервала среднего по t-распределению.
+    """Half-width of the 95 % confidence interval of the mean (t distribution).
 
-    При 5 seed t_{0.975, 4} = 2.776: интервал ≈ ±1.24·std. Предполагается
-    приблизительная нормальность метрики по seed — при n = 5 это допущение,
-    а не проверенный факт.
+    With 5 seeds t_{0.975, 4} = 2.776, so the interval is ≈ ±1.24·std. It assumes the
+    metric is approximately normal across seeds — an assumption, not a verified fact, at n = 5.
     """
     count = onp.asarray(count, float)
     t = onp.where(count > 1, stats.t.ppf(0.975, onp.maximum(count - 1, 1)), onp.nan)
@@ -46,9 +45,9 @@ def ci95_halfwidth(std, count):
 
 
 def aggregate(df: pd.DataFrame, group_cols, value_cols) -> pd.DataFrame:
-    """mean, std, count и 95% CI (полуширина) для каждой конфигурации.
+    """mean, std, count and 95 % CI half-width for every configuration.
 
-    std — выборочное стандартное отклонение (ddof=1) по seed.
+    std is the sample standard deviation (ddof=1) across seeds.
     """
     agg = df.groupby(group_cols)[value_cols].agg(["mean", "std", "count"])
     agg.columns = [f"{c}_{s}" for c, s in agg.columns]
@@ -58,9 +57,10 @@ def aggregate(df: pd.DataFrame, group_cols, value_cols) -> pd.DataFrame:
 
 
 def ols(y, X, names):
-    """Обычная линейная регрессия y = Xβ + ε с классическими стандартными ошибками.
+    """Ordinary least squares y = Xβ + ε with classical (homoscedastic, independent-error)
+    standard errors.
 
-    Возвращает DataFrame: коэффициент, SE, 95% CI, p-value (t-распределение).
+    Returns a DataFrame: coefficient, SE, 95 % CI, p-value (t distribution).
     """
     y = onp.asarray(y, float)
     X = onp.asarray(X, float)
@@ -80,10 +80,10 @@ def ols(y, X, names):
 
 
 def paired_ttest(a, b):
-    """Парный t-тест (одинаковые seed = одинаковые split'ы у обеих моделей).
+    """Paired t-test (same seed = same split for both arms).
 
-    Возвращает (mean разности a-b, p-value). При 5 seed мощность теста мала:
-    p > 0.05 означает «различие не обнаружено», а не «различия нет».
+    Returns (mean of a-b, p-value). With 5 seeds the test has low power:
+    p > 0.05 means "no difference detected", not "no difference".
     """
     a, b = onp.asarray(a, float), onp.asarray(b, float)
     d = a - b
@@ -94,7 +94,7 @@ def paired_ttest(a, b):
 
 
 def loglinear_fit(x, y):
-    """Подгонка log(y) = a + b·x. Возвращает (b, R²). b<0 ⇒ экспоненциальное убывание."""
+    """Fit log(y) = a + b·x. Returns (b, R²); b < 0 means exponential decay."""
     x = onp.asarray(x, float)
     y = onp.asarray(y, float)
     mask = y > 0

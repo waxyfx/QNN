@@ -1,5 +1,7 @@
 # Depolarizing Noise, Circuit Depth and Qubit Count in the Training of a Variational Quantum Classifier: A Reproducible Simulation Study
 
+**Author:** waxyfx · **Code and data:** https://github.com/waxyfx/QNN · **Version:** 1.0.0
+
 **Keywords:** quantum machine learning; variational quantum circuits; quantum neural networks; barren plateaus; noise-induced barren plateaus; depolarizing noise; trainability; classical baseline
 
 *All results were produced by classical simulation (PennyLane 0.45.1) on a laptop CPU. No quantum hardware was used. Every number in this document is read from the CSV files in `results/`; every figure is generated from those files by `plots.py`.*
@@ -11,7 +13,7 @@
 **Problem.** Variational quantum classifiers (often called quantum neural networks, QNNs) are leading candidates for near-term quantum machine learning, but their training can be hindered by hardware noise and by vanishing gradients (barren plateaus). How circuit depth, noise strength and register size interact on a concrete learning task is less often measured than it is asserted.
 **Method.** We trained a hardware-efficient QNN (angle encoding, *L* layers of RY–RZ rotations and a ring of CNOTs, read-out ⟨Z₀⟩) on the Breast Cancer Wisconsin dataset reduced by PCA to *n* features, and compared it with a classical multilayer perceptron (MLP) with a matching parameter count (25 vs 24), the same data splits, loss, optimizer, learning rate, epochs and batch size. Depolarizing noise was simulated with density matrices.
 **Experiment.** 200 training runs (5 seeds per configuration) covered depth *L* ∈ {1,…,8}, noise *p* ∈ [0, 10 %], and *n* ∈ {2, 4, 6, 8}; 16 100 additional gradient samples at random parameters probed barren-plateau scaling for *n* ≤ 8 and *L* ≤ 20.
-**Main results.** Test accuracy rose from 66.8 % (*L* = 1, barely above the 63.2 % majority baseline) to 89.1 % (*L* = 2) and then stayed flat up to *L* = 8; no depth in this range was better or worse than *L* = 2 with statistical significance. Accuracy was unaffected by *p* ≤ 2 %, fell by 1.9 percentage points (pp) at 5 % and by 5.8 pp at 10 %. Test loss rose significantly already at *p* = 0.1 %, and its increase grew with depth (noise × depth interaction +0.0073 nats per layer per percent of noise, *p* < 10⁻⁵). Gradients at random parameters decayed as (1 − 4*p*/3)<sup>*k*</sup>, with *k* growing by ≈ 3.0 per layer—the mean Pauli weight on four qubits—which is the quantitative signature of the noise-induced barren-plateau mechanism. Without noise, gradient variance fell as ≈ 2<sup>−0.95*n*</sup> for both the "local" and the global cost, and the cost variance matched the Haar value 1/(2ⁿ + 1) within a factor 0.89–1.19 for *L* ≥ 12. The MLP outperformed the QNN in every configuration (96.5 % vs 88.6 %, Δ = 7.9 ± 3.9 pp, *p* = 0.005).
+**Main results.** Test accuracy rose from 66.8 % (*L* = 1, barely above the 63.2 % majority baseline) to 89.1 % (*L* = 2) and then stayed flat up to *L* = 8; no depth in this range was better or worse than *L* = 2 with statistical significance. Accuracy was unaffected by *p* ≤ 2 %, fell by 1.9 percentage points (pp) at 5 % and by 5.8 pp at 10 %. Test loss rose significantly already at *p* = 0.1 %, and its increase grew with depth (noise × depth interaction +0.0072 nats per layer per percent of noise, *p* < 10⁻⁵). Gradients at random parameters decayed as (1 − 4*p*/3)<sup>*k*</sup>, with *k* growing by ≈ 3.0 per layer—the mean Pauli weight on four qubits—which is the quantitative signature of the noise-induced barren-plateau mechanism. Without noise, gradient variance fell as ≈ 2<sup>−0.95*n*</sup> for both the "local" and the global cost, and the cost variance matched the Haar value 1/(2ⁿ + 1) within a factor 0.89–1.19 for *L* ≥ 12. The MLP outperformed the QNN in every configuration (96.5 % vs 88.6 %, Δ = 7.9 ± 3.9 pp, *p* = 0.005).
 **Conclusion.** On this task, moderate depth (two layers) is sufficient, additional depth brings no measurable accuracy gain, and under noise it increases loss and suppresses gradients in proportion to depth × noise. The gradient scaling we observe is consistent with barren-plateau theory over the small range we could simulate, but it does not prove asymptotic behaviour. We find no evidence of a quantum advantage.
 
 ---
@@ -89,9 +91,9 @@ Cerezo et al. [7] proved that for shallow (*L* = O(log *n*)) circuits a local co
 
 Sub-questions: (Q1) At which noise level does performance start to degrade substantially? (Q2) How does the number of qubits affect training? (Q3) How does depth affect gradient magnitude? (Q4) Are there signs of vanishing gradients or barren plateaus? (Q5) Is there an optimal depth range beyond which more depth hurts? (Q6) How robust is the QNN to noise compared with a classical neural network?
 
-The hypotheses below were written before any experiment was run and were not changed afterwards.
+The hypotheses below were written in the project notes before any experiment was run and were not changed afterwards. They were not formally pre-registered: no time-stamped public record of them exists, so this statement cannot be independently verified.
 
-**Table 1.** Pre-registered hypotheses and their falsification criteria.
+**Table 1.** Pre-specified hypotheses and their falsification criteria.
 
 | | Hypothesis | Falsified if |
 |---|---|---|
@@ -139,7 +141,7 @@ Noisy circuits are simulated with PennyLane's `default.mixed` device (density ma
 
 ### 5.7 Statistical analysis
 
-For every configuration we report the mean, the sample standard deviation (ddof = 1) over 5 seeds and the half-width of the 95 % confidence interval of the mean, *t*₀.₉₇₅,₄ · s/√5 = 1.24 s. This interval assumes approximately normal per-seed outcomes, which cannot be verified with five samples; it should be read as indicative. Model and configuration comparisons use paired *t*-tests over seeds (same split for both arms). With five pairs the tests have low power: *p* ≥ 0.05 means "no difference detected", not "no difference". **Substantial degradation** due to noise was defined before looking at the noise data as a drop of the mean test accuracy by at least 2 pp relative to *p* = 0 **and** a paired *p* < 0.05. The noise × depth interaction is estimated by ordinary least squares, *y* = *b*₀ + *b*₁*L* + *b*₂*p* + *b*₃*L*·*p* + seed fixed effects. Exponential scaling is assessed by linear regression of log(*y*) on *n*.
+For every configuration we report the mean, the sample standard deviation (ddof = 1) over 5 seeds and the half-width of the 95 % confidence interval of the mean, *t*₀.₉₇₅,₄ · s/√5 = 1.24 s. This interval assumes approximately normal per-seed outcomes, which cannot be verified with five samples; it should be read as indicative. Model and configuration comparisons use paired *t*-tests over seeds (same split for both arms). With five pairs the tests have low power: *p* ≥ 0.05 means "no difference detected", not "no difference". **Substantial degradation** due to noise was defined as a drop of the mean test accuracy by at least 2 pp relative to *p* = 0 **and** a paired *p* < 0.05. This criterion was written into the analysis code while experiment C was still running; at that time only a few runs at *p* ≤ 0.5 % had completed (none at the levels where degradation later appeared), and it was not formally pre-registered. The noise × depth interaction is estimated by ordinary least squares, *y* = *b*₀ + *b*₁*L* + *b*₂*p* + *b*₃*L*·*p* + seed fixed effects, with classical standard errors (independent, homoscedastic residuals assumed); its *p*-values are therefore indicative. Exponential scaling is assessed by linear regression of log(*y*) on *n*.
 
 ## 6. Experimental Setup
 
@@ -313,22 +315,22 @@ All tests are paired over the five seeds; Δ is the mean difference and "CI" the
 | 5 % | −1.93 | 1.42 | 0.020 | +0.0929 | 4·10⁻⁴ | −0.0152 | 0.012 | no (Δ < 2 pp) |
 | 10 % | −5.79 | 2.94 | 0.005 | +0.1705 | 1·10⁻⁴ | −0.0234 | 0.006 | **yes** |
 
-*Observation.* The loss and the gradient react significantly to every noise level tested, but accuracy does not change detectably up to 2 %. At 5 % the accuracy drop is significant but just below the pre-registered 2 pp threshold; 10 % is the first level meeting the "substantial degradation" criterion.
+*Observation.* The loss and the gradient react significantly to every noise level tested, but accuracy does not change detectably up to 2 %. At 5 % the accuracy drop is significant but just below the pre-specified 2 pp threshold; 10 % is the first level meeting the "substantial degradation" criterion.
 
 **Depth (experiment B).** *L* = 2 vs *L* = 1: Δ accuracy = +22.3 ± 4.8 pp, *p* = 2·10⁻⁴. No other adjacent pair differs significantly (*p* = 0.49–1.00), and no depth from 3 to 8 differs from *L* = 2 in accuracy (*p* ≥ 0.48). Test loss at *L* = 6 and 8 is lower than at *L* = 2 by 0.020 and 0.024 nats (*p* = 0.034 and 0.030).
 
-**Table 6.** Noise × depth interaction (experiment D, 150 runs): OLS with seed fixed effects; *p* in percent. The *L* ≥ 2 subset excludes the non-learning *L* = 1 circuits.
+**Table 6.** Noise × depth interaction (experiment D, 150 runs): OLS with seed fixed effects and classical standard errors; *p* in percent. The *L* ≥ 2 subset excludes the non-learning *L* = 1 circuits. *p*-values are indicative (see Section 5.7).
 
 | Outcome | Subset | *b*₃ (L × p) | 95 % CI | *p*-value | *R*² |
 |---|---|---|---|---|---|
 | Accuracy | all *L* | −0.0027 | [−0.0095, 0.0042] | 0.44 | 0.34 |
 | Accuracy | *L* ≥ 2 | −0.0030 | [−0.0054, −0.0007] | 0.012 | 0.61 |
 | Loss (nats) | all *L* | +0.0079 | [+0.0007, +0.0150] | 0.032 | 0.32 |
-| Loss (nats) | *L* ≥ 2 | +0.0073 | [+0.0063, +0.0082] | < 10⁻⁵ | 0.92 |
+| Loss (nats) | *L* ≥ 2 | +0.0072 | [+0.0063, +0.0082] | < 10⁻⁵ | 0.92 |
 | log₁₀ grad_init | all *L* | −0.0180 | [−0.0343, −0.0017] | 0.031 | 0.30 |
 | log₁₀ grad_init | *L* ≥ 2 | −0.0180 | [−0.0362, +0.0003] | 0.054 | 0.32 |
 
-*Observation.* For circuits that learn (*L* ≥ 2), each additional layer increases the loss penalty of one percent of depolarizing noise by 0.0073 nats and reduces accuracy by 0.30 pp; both interactions are significant. The main effect of noise alone (*b*₂) is not significant once the interaction is included (e.g. loss: −0.0006, *p* = 0.81), i.e. the noise penalty is almost entirely proportional to depth.
+*Observation.* For circuits that learn (*L* ≥ 2), each additional layer increases the loss penalty of one percent of depolarizing noise by 0.0072 nats and reduces accuracy by 0.30 pp; both interactions are significant. The main effect of noise alone (*b*₂) is not significant once the interaction is included (e.g. loss: −0.0006, *p* = 0.81), i.e. the noise penalty is almost entirely proportional to depth.
 
 **Table 7.** Barren-plateau scaling: slope of log₂ Var(∂*C*/∂θ) and log₂ Var(*C*) versus *n* (4 points, *n* = 2–8) and ratio of Var(*C*) to the Haar value at *n* = 8.
 
@@ -348,7 +350,7 @@ All *R*² ≥ 0.991. A slope of −1 corresponds to Var ∝ 2⁻ⁿ.
 
 ## 9. Discussion
 
-For each result we separate *observation* (what the data show), *interpretation* (a possible explanation) and the *verdict* on the pre-registered hypothesis, followed by alternative explanations.
+For each result we separate *observation* (what the data show), *interpretation* (a possible explanation) and the *verdict* on the pre-specified hypothesis, followed by alternative explanations.
 
 ### 9.1 Depth: one extra layer matters, the rest do not (H1)
 
@@ -395,7 +397,7 @@ For each result we separate *observation* (what the data show), *interpretation*
 |---|---|---|
 | H1 depth | Partially supported (accuracy yes, gradient no) | +22.3 pp from L = 1 to 2, then flat (p ≥ 0.48); gradient rises/saturates with depth |
 | H2 noise | Partially supported (later threshold; k ≈ 3 per layer instead of 1) | Δacc −1.9 pp at 5 % (p = 0.020), −5.8 pp at 10 % (p = 0.005) |
-| H3 noise × depth | Supported (loss, gradients); weaker for accuracy | b₃ = +0.0073 nats/(layer·%), p < 10⁻⁵; −0.30 pp/(layer·%), p = 0.012 |
+| H3 noise × depth | Supported (loss, gradients); weaker for accuracy | b₃ = +0.0072 nats/(layer·%), p < 10⁻⁵; −0.30 pp/(layer·%), p = 0.012 |
 | H4 qubits / BP | Partially supported (decay yes; local-cost exception no) | log₂-slope ≈ −0.95 for both costs; Var(C) ≈ 1/(2ⁿ+1) |
 | H5 classical ≥ quantum | Supported | MLP +7.9 ± 3.9 pp, p = 0.005; faster by 22–180 × |
 
@@ -405,7 +407,7 @@ For each result we separate *observation* (what the data show), *interpretation*
 2. **Simplified noise model.** A single-qubit depolarizing channel after each layer is a mathematical idealization. Real noise is gate-dependent (two-qubit gates are typically an order of magnitude noisier), includes amplitude damping and dephasing, and may be correlated or non-Markovian. The values of *p* are model parameters and must not be read as hardware error rates.
 3. **Few qubits.** Noisy experiments were limited to *n* = 4 and noiseless ones to *n* ≤ 8 because density-matrix simulation scales as 4ⁿ (Section 6.2). Barren-plateau conclusions rest on four values of *n* and cannot establish asymptotic behaviour.
 4. **One small, easy dataset.** Breast Cancer Wisconsin is small (114 test samples, so 1 sample = 0.88 pp) and nearly linearly separable. PCA to *n* components couples "more qubits" with "more input information", which confounds the qubit experiment.
-5. **Five seeds.** Confidence intervals are wide (±2–5 pp for accuracy) and paired tests have low power; non-significant differences are not evidence of equality. The 95 % intervals assume approximate normality, which five samples cannot verify. We applied no correction for multiple comparisons; the main conclusions rely on effects with *p* ≤ 0.005 or on monotone trends.
+5. **Five seeds.** Confidence intervals are wide (±2–5 pp for accuracy) and paired tests have low power; non-significant differences are not evidence of equality. The 95 % intervals assume approximate normality, which five samples cannot verify. We applied no correction for multiple comparisons; the main conclusions rely on effects with *p* ≤ 0.005 or on monotone trends. The OLS interaction model assumes independent, homoscedastic residuals; its very small *p*-values (≈ 10⁻²⁸ for the loss interaction at *L* ≥ 2) should not be read literally — the effect itself is visible directly in Figure 10. Hypotheses and the noise-degradation criterion were pre-specified but not formally pre-registered.
 6. **Fixed hyper-parameters and architecture.** One learning rate, one epoch budget, one ansatz and one encoding were used for all configurations; other choices (data re-uploading, different entanglers, per-depth tuning) might change the results.
 7. **Computational cost and environment.** Timings were measured with six concurrent processes and are comparable only within this setup (e.g. the *p* = 10 % runs ran partly with fewer concurrent jobs and appear faster). The first execution of experiment C was invalidated by system standby and re-run.
 
@@ -461,4 +463,4 @@ A classical MLP with the same number of parameters was more accurate in every co
 
 ## Appendix B. Data and code availability
 
-All code, raw per-run results (`results/runs.csv`, `results/training_history.csv`), per-sample gradient data, aggregated tables, statistical tests (`results/analysis_*.csv`) and figures are contained in the project directory. `python main.py --experiment all` reproduces every result; `python build_paper.py` rebuilds this document as PDF.
+All code, raw per-run results (`results/runs.csv`, `results/training_history.csv`), per-sample gradient data, aggregated tables, statistical tests (`results/analysis_*.csv`) and figures are available at https://github.com/waxyfx/QNN. `requirements-lock.txt` lists the exact version of every installed package; `python main.py --experiment all` reproduces every result; `python main.py --experiment audit` re-verifies the stored results; `python build_paper.py` rebuilds this document as PDF.

@@ -1,15 +1,15 @@
 """
-data.py — загрузка и подготовка датасета.
+data.py — dataset loading and preprocessing.
 
-Pipeline:  сырые 30 признаков
-           → train/test split (стратифицированный)
-           → StandardScaler   (среднее 0, дисперсия 1)
-           → PCA              (сжимаем до n_features = числу кубитов)
-           → MinMaxScaler     (переводим в диапазон [0, π] — это углы поворота)
+Pipeline:  raw 30 features
+           → stratified train/test split
+           → StandardScaler   (zero mean, unit variance)
+           → PCA              (compress to n_features = number of qubits)
+           → MinMaxScaler     (map to [0, π], used as rotation angles)
 
-ВАЖНО: все преобразования обучаются (fit) ТОЛЬКО на train.
-Если делать fit на всех данных, информация из теста «утечёт» в модель
-(data leakage), и accuracy на тесте окажется завышенной.
+IMPORTANT: every transformation is fitted on the TRAINING set only.
+Fitting on all data would leak test-set information into the model
+(data leakage) and inflate test accuracy.
 """
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -21,10 +21,10 @@ import config
 
 
 def load_dataset(n_features: int, seed: int):
-    """Возвращает X_train, X_test, y_train, y_test.
+    """Return X_train, X_test, y_train, y_test.
 
-    n_features — сколько признаков оставить после PCA (= число кубитов).
-    seed       — определяет, как данные делятся на train/test.
+    n_features — number of PCA components kept (= number of qubits).
+    seed       — controls the train/test split.
     """
     X, y = load_breast_cancer(return_X_y=True)   # X: (569, 30), y: 0/1
 
@@ -32,20 +32,20 @@ def load_dataset(n_features: int, seed: int):
         X, y,
         test_size=config.TEST_SIZE,
         random_state=seed,
-        stratify=y,          # одинаковая доля классов в train и test
+        stratify=y,          # same class proportions in train and test
     )
 
-    # 1) стандартизация
+    # 1) standardization
     scaler = StandardScaler().fit(X_train)
     X_train = scaler.transform(X_train)
     X_test = scaler.transform(X_test)
 
-    # 2) PCA: 30 признаков -> n_features
+    # 2) PCA: 30 features -> n_features
     pca = PCA(n_components=n_features, random_state=seed).fit(X_train)
     X_train = pca.transform(X_train)
     X_test = pca.transform(X_test)
 
-    # 3) масштабируем в [0, π] — будем использовать как углы RY(x)
+    # 3) scale to [0, π]; the values are used as RY(x) rotation angles
     angle_scaler = MinMaxScaler(feature_range=(0, np.pi)).fit(X_train)
     X_train = angle_scaler.transform(X_train)
     X_test = np.clip(angle_scaler.transform(X_test), 0, np.pi)
@@ -54,18 +54,18 @@ def load_dataset(n_features: int, seed: int):
 
 
 def majority_baseline_accuracy(y_train, y_test) -> float:
-    """Accuracy «модели», которая всегда предсказывает самый частый класс train.
+    """Accuracy of a 'model' that always predicts the most frequent training class.
 
-    Любая модель с accuracy около этого значения ничему не научилась.
+    A model with accuracy close to this value has learned nothing.
     """
     majority = 1.0 if y_train.mean() >= 0.5 else 0.0
     return float((y_test == majority).mean())
 
 
 if __name__ == "__main__":
-    # Быстрая самопроверка: python data.py
+    # Quick self-check: python data.py
     for n in config.QUBIT_GRID:
         Xtr, Xte, ytr, yte = load_dataset(n_features=n, seed=0)
         print(f"n_features={n}: train {Xtr.shape}, test {Xte.shape}, "
               f"range [{Xtr.min():.2f}, {Xtr.max():.2f}], "
-              f"доля класса 1: train {ytr.mean():.3f}, test {yte.mean():.3f}")
+              f"class-1 share: train {ytr.mean():.3f}, test {yte.mean():.3f}")

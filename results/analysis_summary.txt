@@ -7,7 +7,7 @@ p=0.01   Δacc=+0.00 pp (p-val 1)  Δloss=+0.0234 (p-val 0.000181)  substantial=
 p=0.02   Δacc=+0.18 pp (p-val 0.799)  Δloss=+0.0460 (p-val 0.000154)  substantial=False
 p=0.05   Δacc=-1.93 pp (p-val 0.0196)  Δloss=+0.0929 (p-val 0.000361)  substantial=False
 p=0.1    Δacc=-5.79 pp (p-val 0.00546)  Δloss=+0.1705 (p-val 0.000145)  substantial=True
-First noise level meeting the pre-registered 'substantial degradation' criterion: 0.1
+First noise level meeting the pre-specified 'substantial degradation' criterion: 0.1
 Sanity: |acc(default.mixed,p=0) - acc(default.qubit)| max over seeds = 0.00e+00
 
 === Noise-induced gradient damping: ratio = |g|(p)/|g|(0); k_eff from ratio=(1-4p/3)^k_eff ===

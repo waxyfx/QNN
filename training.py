@@ -1,13 +1,12 @@
 """
-training.py — ОДИН цикл обучения для обеих моделей (MLP и QNN).
+training.py — ONE training loop shared by both models (MLP and QNN).
 
-Зачем отдельный файл (его не было в исходной структуре): если цикл обучения
-лежит внутри каждой модели, легко случайно сделать их разными (другой Adam,
-другой порядок батчей). Общий цикл гарантирует одинаковые:
-    loss (BCE), оптимизатор (Adam), lr, эпохи, batch size, порядок батчей.
+If each model had its own training loop, it would be easy to make them differ
+by accident (a different Adam, a different batch order). The shared loop guarantees
+identical loss (BCE), optimizer (Adam), learning rate, epochs, batch size and batch order.
 
-Adam написан вручную (10 строк) — чтобы было видно, что ровно та же формула
-применяется к обеим моделям.
+Adam is written out explicitly (10 lines) so that it is visible that exactly the
+same update rule is applied to both models.
 """
 import time
 
@@ -49,7 +48,7 @@ def evaluate(model, w, X, y):
 
 
 def loss_and_grad(model, w, X, y):
-    """Значение loss и градиент dL/dw на батче (X, y)."""
+    """Loss value and gradient dL/dw on the batch (X, y)."""
     Xb, yb = _as_input(X), pnp.array(y, requires_grad=False)
     cost = lambda ww: bce_loss(model.forward(ww, Xb), yb)
     grad_fn = qml.grad(cost)
@@ -59,15 +58,15 @@ def loss_and_grad(model, w, X, y):
 
 def train(model, X_train, y_train, X_test, y_test, seed,
           epochs=config.EPOCHS, batch_size=config.BATCH_SIZE, lr=config.LEARNING_RATE):
-    """Обучает модель. Возвращает (final_params, summary dict, history list)."""
-    rng = onp.random.default_rng(seed + 10_000)   # порядок батчей (отдельный поток)
+    """Train a model. Returns (final_params, summary dict, history list)."""
+    rng = onp.random.default_rng(seed + 10_000)   # mini-batch order (separate random stream)
     w = model.init_params(seed)
     opt = Adam(lr)
     n = len(X_train)
 
     t0 = time.perf_counter()
-    # Градиент в точке инициализации на ВСЁМ train — мера trainability,
-    # не зависящая от траектории обучения.
+    # Gradient at initialization on the FULL training set — a trainability measure
+    # that does not depend on the optimization trajectory.
     _, g0 = loss_and_grad(model, w, X_train, y_train)
     grad_init_mean, grad_init_std = grad_stats(g0)
 
@@ -95,8 +94,8 @@ def train(model, X_train, y_train, X_test, y_test, seed,
     summary = dict(
         accuracy=test_acc, loss=test_loss,
         train_accuracy=train_acc, train_loss=train_loss,
-        # gradient_mean: среднее по всем шагам обучения величины mean_k |dL/dθ_k|
-        # gradient_std : разброс этой величины между шагами
+        # gradient_mean: mean over all training steps of mean_k |dL/dθ_k|
+        # gradient_std : spread of that quantity across steps
         gradient_mean=float(onp.mean(step_grad_means)),
         gradient_std=float(onp.std(step_grad_means)),
         grad_init_mean=grad_init_mean, grad_init_std=grad_init_std,

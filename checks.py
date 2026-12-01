@@ -1,10 +1,10 @@
 """
-checks.py — автоматические проверки + быстрый smoke test.
+checks.py — automated validation checks, quick smoke test and audit of the results.
 
-Запускается перед тяжёлыми экспериментами (python main.py --experiment smoke).
-Если хоть одна проверка падает — тяжёлые эксперименты не запускаются.
-(Отдельный файл, т.к. проверки не относятся ни к одной модели и должны
-запускаться независимо.)
+Run before expensive experiments (python main.py --experiment smoke).
+If any check fails, the expensive experiments are not started.
+(A separate module because the checks belong to no single model and must run
+independently; tests/test_checks.py exposes the same checks to pytest.)
 """
 import numpy as onp
 import pennylane as qml
@@ -29,7 +29,7 @@ def check_data():
         Xtr, Xte, ytr, yte = load_dataset(n, seed=0)
         check(Xtr.shape == (455, n) and Xte.shape == (114, n), f"shapes n={n}: {Xtr.shape}, {Xte.shape}")
         check(onp.isfinite(Xtr).all() and onp.isfinite(Xte).all(), f"no NaN/Inf n={n}")
-        # MinMaxScaler обучен только на train ⇒ на train min = 0 и max = π ровно
+        # MinMaxScaler fitted on train only ⇒ train min = 0 and max = π exactly
         check(onp.allclose(Xtr.min(0), 0) and onp.allclose(Xtr.max(0), onp.pi),
               f"train exactly spans [0, π] (scaler fit on train only) n={n}")
         check(Xte.min() >= 0 and Xte.max() <= onp.pi, f"test clipped to [0, π] n={n}")
@@ -66,7 +66,7 @@ def check_models():
 
 def check_simulators():
     print("[simulators]")
-    # default.qubit и default.mixed при p=0 должны давать одно и то же
+    # default.qubit and default.mixed must agree at p = 0
     Xtr, _, ytr, _ = load_dataset(4, seed=0)
     q, m = QNN(4, 3), QNN(4, 3, use_mixed=True)
     check(q.device_name == "default.qubit" and m.device_name == "default.mixed", "device selection")
@@ -77,7 +77,7 @@ def check_simulators():
     _, gq = loss_and_grad(q, w, Xtr[:16], ytr[:16])
     _, gm = loss_and_grad(m, w, Xtr[:16], ytr[:16])
     check(onp.max(onp.abs(gq - gm)) < 1e-10, "gradients equal on both simulators at p=0")
-    # Деполяризующий канал: 1 кубит, без вращений, после канала <Z> = 1 - 4p/3
+    # Depolarizing channel: one qubit, no rotations; after the channel <Z> = 1 - 4p/3
     dev = qml.device("default.mixed", wires=1)
 
     @qml.qnode(dev)
@@ -86,7 +86,7 @@ def check_simulators():
         return qml.expval(qml.PauliZ(0))
     for p in (0.01, 0.1):
         check(abs(float(one(p)) - (1 - 4 * p / 3)) < 1e-12, f"depolarizing p={p}: <Z> = 1-4p/3")
-    # Шум должен уменьшать «размах» выходов
+    # Noise must shrink the spread of the outputs
     noisy = QNN(4, 3, noise=0.1)
     e0 = onp.asarray(m.expval(w, X))
     e1 = onp.asarray(noisy.expval(w, X))
@@ -109,7 +109,7 @@ def smoke_train():
 
 
 def audit_results():
-    """Аудит готовых результатов: NaN/Inf, дубли, покрытие плана, диапазоны."""
+    """Audit of the stored results: NaN/Inf, duplicates, coverage of the plan, value ranges."""
     import pandas as pd
     import experiments as ex
     print("[audit results]")
@@ -151,7 +151,7 @@ def audit_results():
     rob = pd.read_csv(R / "robustness_results.csv")
     check(len(rob) == 2 * len(config.SEEDS) * len(config.INPUT_NOISE_SIGMAS) and rob.accuracy.between(0, 1).all(),
           "robustness: complete and in range")
-    # Повторная проверка ровно одного сохранённого результата: обучение заново с тем же seed
+    # Re-verify one stored result by retraining it from scratch with the same seed
     from training import train
     s = ex.spec("qnn", 4, 2, 0.0, seed=3)
     Xtr, Xte, ytr, yte = load_dataset(4, seed=3)

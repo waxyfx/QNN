@@ -1,26 +1,26 @@
 """
-main.py — точка входа.
+main.py — command-line entry point.
 
-    python main.py --experiment smoke         # проверки + быстрый smoke test
-    python main.py --experiment classical     # A: MLP
-    python main.py --experiment depth         # B: глубина (4 кубита, без шума)
-    python main.py --experiment noise         # C: шум (4 кубита, depth 3)
-    python main.py --experiment noise_depth   # D: шум × глубина
-    python main.py --experiment qubits        # E: число кубитов (без шума)
-    python main.py --experiment barren        # barren plateau (без обучения)
-    python main.py --experiment barren_noise  # градиенты при шуме (без обучения)
-    python main.py --experiment robustness    # шум во входных данных, MLP vs QNN
-    python main.py --experiment audit         # аудит CSV: NaN/Inf, дубли, покрытие плана, воспроизводимость
-    python main.py --experiment analysis      # статистика (t-тесты, CI, подгонки) из CSV
-    python main.py --experiment plots         # только графики из готовых CSV
-    python main.py --experiment all           # всё по порядку
+    python main.py --experiment smoke         # validation checks + quick smoke training
+    python main.py --experiment classical     # A: classical MLP baseline
+    python main.py --experiment depth         # B: circuit depth (4 qubits, noiseless)
+    python main.py --experiment noise         # C: noise level (4 qubits, depth 3)
+    python main.py --experiment noise_depth   # D: noise × depth grid
+    python main.py --experiment qubits        # E: number of qubits (noiseless)
+    python main.py --experiment barren        # barren-plateau scaling (no training)
+    python main.py --experiment barren_noise  # gradients under noise (no training)
+    python main.py --experiment robustness    # input-noise robustness, MLP vs QNN
+    python main.py --experiment audit         # audit of result files (NaN/Inf, duplicates, coverage, reproducibility)
+    python main.py --experiment analysis      # statistics (t-tests, CIs, fits) from the CSV files
+    python main.py --experiment plots         # figures from the CSV files
+    python main.py --experiment all           # everything, in order
 
-Повторный запуск продолжает с места остановки: готовые конфигурации пропускаются.
+Re-running resumes where it stopped: finished configurations are skipped.
 """
 import os
 
-# Каждый процесс-воркер должен использовать 1 поток BLAS, иначе 6 процессов ×
-# N потоков начнут мешать друг другу. Должно стоять ДО импорта numpy.
+# Every worker process must use a single BLAS thread; otherwise 6 processes × N threads
+# compete for the CPU. This has to be set BEFORE numpy is imported.
 for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(var, "1")
 
@@ -32,6 +32,11 @@ import config
 
 ORDER = ["smoke", "classical", "depth", "qubits", "barren", "noise", "noise_depth",
          "barren_noise", "robustness", "audit", "analysis", "plots"]
+
+# Only steps that produce research results are timed in results/timings.json;
+# utility steps (checks, analysis, plotting) would otherwise modify a tracked file on every run.
+TIMED_STEPS = {"classical", "depth", "qubits", "barren", "noise", "noise_depth",
+               "barren_noise", "robustness"}
 
 
 def run(name, workers):
@@ -68,12 +73,12 @@ def run(name, workers):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="QNN noise/depth research")
+    parser = argparse.ArgumentParser(description="QNN noise / circuit-depth research")
     parser.add_argument("--experiment", default="all", choices=ORDER + ["all"])
     parser.add_argument("--workers", type=int, default=config.N_WORKERS)
     parser.add_argument("--rerun", metavar="REASON", default=None,
-                        help="обучить эксперимент заново; старые строки сохраняются в "
-                             "results/superseded_runs.csv с указанной причиной")
+                        help="retrain a training experiment from scratch; the old rows are kept in "
+                             "results/superseded_runs.csv together with REASON")
     args = parser.parse_args()
 
     import experiments as ex
@@ -81,7 +86,7 @@ def main():
     names = ORDER if args.experiment == "all" else [args.experiment]
     if args.rerun:
         if args.experiment not in ex.TRAINING_EXPERIMENTS:
-            parser.error("--rerun работает только для обучающих экспериментов")
+            parser.error("--rerun only applies to training experiments")
         ex.supersede(args.experiment, args.rerun)
 
     timing_path = config.RESULTS_DIR / "timings.json"
@@ -89,11 +94,13 @@ def main():
     for name in names:
         print(f"\n===== {name} =====", flush=True)
         elapsed = run(name, args.workers)
-        timings.setdefault(name, []).append(round(elapsed, 1))
-        timing_path.write_text(json.dumps(timings, indent=2))
+        print(f"[{name}] wall time {elapsed:.1f} s", flush=True)
+        if name in TIMED_STEPS:
+            timings.setdefault(name, []).append(round(elapsed, 1))
+            timing_path.write_text(json.dumps(timings, indent=2))
         if args.rerun:
             ex.compare_with_superseded(name)
-            if name == "noise":     # точки d=3 эксперимента D берутся из C
+            if name == "noise":     # the L = 3 cells of experiment D are taken from C
                 ex.write_experiment_tables("noise_depth")
 
 

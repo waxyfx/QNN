@@ -1,16 +1,20 @@
 """
-analysis.py — статистический анализ готовых CSV (отдельный файл, т.к. это
-самостоятельный шаг pipeline: «эксперименты → статистика → графики → выводы»).
+analysis.py — statistical analysis of the stored CSV files (a separate module because it is
+an independent pipeline step: experiments → statistics → figures → conclusions).
 
-Все тесты — парные по seed: для данного seed обе сравниваемые конфигурации
-обучены на ОДНОМ И ТОМ ЖЕ train/test split. При 5 seed мощность тестов низкая:
-p ≥ 0.05 означает «различие не обнаружено», а не «различия нет».
+All tests are paired over seeds: for a given seed both compared configurations were
+trained on the SAME train/test split. With 5 seeds the tests have low power:
+p ≥ 0.05 means "no difference detected", not "no difference".
 
-Критерий «существенного ухудшения» задан ЗАРАНЕЕ (до просмотра шумовых данных):
-    падение средней test accuracy ≥ 2 п.п. относительно p = 0
-    И парный t-тест p < 0.05.
+The "substantial degradation" criterion was specified before experiment C had finished
+(at that time only a few runs with p ≤ 0.5 % had completed; it was not formally pre-registered):
+    a drop of the mean test accuracy by ≥ 2 percentage points relative to p = 0
+    AND a paired t-test p < 0.05.
 
-Результат: results/analysis_*.csv + текстовая сводка results/analysis_summary.txt
+The OLS interaction model uses classical standard errors (independent, homoscedastic
+errors); its p-values are indicative rather than exact.
+
+Output: results/analysis_*.csv and the text summary results/analysis_summary.txt
 """
 import numpy as onp
 import pandas as pd
@@ -69,7 +73,7 @@ def main():
     D = {d: by_seed(runs, model="qnn", n_qubits=4, depth=d, device="default.qubit") for d in depths}
     for d1, d2 in zip(depths[:-1], depths[1:]):
         tests += compare(D[d2], D[d1], f"L={d2}", f"L={d1}", ("accuracy", "loss", "grad_init_mean"))
-    for d in depths[3:]:          # L=3 vs L=2 уже есть среди соседних пар
+    for d in depths[3:]:          # L=3 vs L=2 is already among the adjacent pairs
         tests += compare(D[d], D[2], f"L={d}", "L=2", ("accuracy", "loss"))
 
     # ---------- noise (C), all on default.mixed ----------
@@ -91,7 +95,7 @@ def main():
             say(f"p={p:<6g} Δacc={acc['diff_a_minus_b']*100:+.2f} pp (p-val {acc['p_value']:.3g})  "
                 f"Δloss={rows[1]['diff_a_minus_b']:+.4f} (p-val {rows[1]['p_value']:.3g})  "
                 f"substantial={substantial}")
-        say(f"First noise level meeting the pre-registered 'substantial degradation' criterion: {first_sub}")
+        say(f"First noise level meeting the pre-specified 'substantial degradation' criterion: {first_sub}")
         # equivalence check default.qubit vs default.mixed at p=0
         diff = onp.abs(N[0.0]["accuracy"].values - q0["accuracy"].values).max()
         say(f"Sanity: |acc(default.mixed,p=0) - acc(default.qubit)| max over seeds = {diff:.2e}")
@@ -146,7 +150,7 @@ def main():
         expected = len(config.DEPTH_GRID) * len(config.NOISE_DEPTH_NOISE_GRID) * len(config.SEEDS)
         if len(ndr) == expected:
             L = ndr.depth.values.astype(float)
-            P = ndr.noise.values * 100          # в процентах: коэффициент = эффект на 1 п.п. шума
+            P = ndr.noise.values * 100          # in percent: coefficient = effect per 1 % of noise
             seeds = sorted(ndr.seed.unique())
             S = onp.column_stack([(ndr.seed == s).values for s in seeds[1:]]).astype(float)
             X = onp.column_stack([onp.ones(len(ndr)), L, P, L * P, S])

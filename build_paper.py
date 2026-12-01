@@ -1,15 +1,16 @@
 """
-build_paper.py — собирает REPORT.md в PDF-статью.
+build_paper.py — builds the PDF paper from REPORT.md.
 
     python build_paper.py
 
-Как это работает:
-  1. Формулы $$...$$ рисуются matplotlib (mathtext) в SVG — без LaTeX и без интернета.
-  2. REPORT.md → HTML библиотекой `markdown` (таблицы, блоки кода).
-  3. Картинки ![Figure N. ...](plots/x.png) превращаются в <figure> с подписью.
-  4. Microsoft Edge в headless-режиме печатает HTML в PDF (A4, номера страниц).
-Промежуточные файлы создаются во временной папке и удаляются.
-REPORT.md остаётся единственным редактируемым источником текста.
+How it works:
+  1. Display equations $$...$$ are rendered to SVG by matplotlib (mathtext) — no LaTeX, no internet.
+  2. REPORT.md → HTML with the `markdown` package (tables, code blocks).
+  3. Images ![Figure N. ...](plots/x.png) become <figure> elements with captions.
+  4. A Chromium-based browser (Microsoft Edge, Google Chrome or Chromium) prints the
+     HTML to PDF in headless mode (A4, page numbers).
+Intermediate files live in a temporary folder that is deleted afterwards.
+REPORT.md remains the single editable source of the text.
 """
 import html
 import re
@@ -28,10 +29,15 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "REPORT.md"
 OUT = ROOT / "Research_Paper_QNN_Noise_and_Circuit_Depth.pdf"
-EDGE_CANDIDATES = [
+BROWSER_CANDIDATES = [   # first one found is used
     Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
     Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"),
+    Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
+    Path(r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"),
+    Path("/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"),
+    Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
 ]
+BROWSER_COMMANDS = ["msedge", "microsoft-edge", "google-chrome", "chrome", "chromium", "chromium-browser"]
 
 CSS = """
 @page { size: A4; margin: 20mm 18mm 20mm 18mm;
@@ -81,7 +87,7 @@ sub, sup { font-size: 72%; line-height: 0; }
 
 def render_equation(tex, path):
     plt.rcParams["mathtext.fontset"] = "cm"
-    tex = tex.replace("\\frac", "\\dfrac")      # дроби в «выключном» размере, как в LaTeX
+    tex = tex.replace("\\frac", "\\dfrac")      # display-size fractions, as in LaTeX
     fig = plt.figure(figsize=(0.01, 0.01))
     fig.text(0, 0, f"${tex}$", fontsize=14)
     fig.savefig(path, bbox_inches="tight", pad_inches=0.03, transparent=True)
@@ -109,14 +115,14 @@ def build_html(tmp: Path) -> Path:
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
 
     # 3) <p><img alt="Figure N. caption" src=...></p> → <figure>
-    from PIL import Image   # Pillow — зависимость matplotlib, отдельной установки не требует
+    from PIL import Image   # Pillow is a matplotlib dependency; no extra installation needed
 
     def fig_repl(m):
         alt, src = html.unescape(m.group(1)), m.group(2)
         mm = re.match(r"(Figure [A-Z]?\d+\.)\s*(.*)", alt, flags=re.S)
         label, rest = (mm.group(1), mm.group(2)) if mm else ("", alt)
         w, h = Image.open(tmp / src).size
-        width = "100%" if w / h > 2.0 else "76%"     # широкие многопанельные — на всю ширину
+        width = "100%" if w / h > 2.0 else "76%"     # wide multi-panel figures use the full width
         return (f'<figure><img src="{src}" style="width:{width}" alt="{html.escape(label)}">'
                 f'<figcaption><b>{html.escape(label)}</b> {html.escape(rest)}</figcaption></figure>')
     body, nfig = re.subn(r'<p><img alt="([^"]*)" src="([^"]+)"\s*/?></p>', fig_repl, body)
@@ -144,13 +150,26 @@ def build_html(tmp: Path) -> Path:
     return out
 
 
+def find_browser():
+    for p in BROWSER_CANDIDATES:
+        if p.exists():
+            return str(p)
+    for name in BROWSER_COMMANDS:
+        found = shutil.which(name)
+        if found:
+            return found
+    return None
+
+
 def print_pdf(html_path: Path, pdf_path: Path):
-    edge = next((p for p in EDGE_CANDIDATES if p.exists()), None)
-    if edge is None:
-        sys.exit("Microsoft Edge not found: open the HTML in a browser and print to PDF manually.")
-    cmd = [str(edge), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+    browser = find_browser()
+    if browser is None:
+        sys.exit("No Chromium-based browser (Edge, Chrome, Chromium) found. Run "
+                 "`python build_paper.py --keep-html`, open paper_html/paper.html in a browser "
+                 "and print it to PDF manually.")
+    cmd = [browser, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
            "--run-all-compositor-stages-before-draw", "--virtual-time-budget=10000",
-           f"--user-data-dir={html_path.parent / 'edge-profile'}",
+           f"--user-data-dir={html_path.parent / 'browser-profile'}",
            f"--print-to-pdf={pdf_path}", html_path.as_uri()]
     subprocess.run(cmd, check=True, timeout=180, capture_output=True)
     if not pdf_path.exists() or pdf_path.stat().st_size < 10_000:
@@ -162,13 +181,12 @@ def main():
         tmp = Path(d)
         print("building HTML ...")
         page = build_html(tmp)
-        print("printing PDF with Edge ...")
+        if "--keep-html" in sys.argv:   # copy the HTML first, so it survives a missing browser
+            shutil.copytree(tmp, ROOT / "paper_html", dirs_exist_ok=True)
+        print("printing PDF with a headless browser ...")
         pdf_tmp = tmp / "paper.pdf"
         print_pdf(page, pdf_tmp)
         shutil.copy(pdf_tmp, OUT)
-        if "--keep-html" in sys.argv:
-            shutil.copytree(tmp, ROOT / "paper_html", dirs_exist_ok=True,
-                            ignore=shutil.ignore_patterns("edge-profile"))
     print(f"saved {OUT.name} ({OUT.stat().st_size / 1e6:.1f} MB)")
 
 
