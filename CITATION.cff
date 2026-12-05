@@ -12,7 +12,8 @@ abstract: >-
   All results were obtained by classical simulation; no quantum hardware was used.
   The implementation, experiments and manuscript were produced with the assistance of
   an AI system (Claude, Anthropic) under the author's direction; see the paper's
-  AI assistance disclosure.
+  AI assistance disclosure. License: code under MIT; the paper, figures and result data
+  under CC BY 4.0 (see LICENSE-CC-BY-4.0.md in the repository).
 authors:
   - given-names: Milis
     family-names: Serik
@@ -21,9 +22,8 @@ version: 1.0.0
 date-released: 2026-11-30
 repository-code: "https://github.com/waxyfx/QNN"
 url: "https://github.com/waxyfx/QNN"
-license:
-  - MIT
-  - CC-BY-4.0
+# A single SPDX identifier: Zenodo rejects CITATION.cff files that list several licenses.
+license: MIT
 keywords:
   - quantum computing
   - quantum machine learning
