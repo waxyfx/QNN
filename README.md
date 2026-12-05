@@ -4,6 +4,7 @@
 
 **Author:** Milis Serik, independent researcher
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24864892.svg)](https://doi.org/10.5281/zenodo.24864892)
 [![Paper (PDF)](https://img.shields.io/badge/paper-PDF-blue)](Research_Paper_QNN_Noise_and_Circuit_Depth.pdf)
 [![Python 3.14](https://img.shields.io/badge/python-3.14-blue)](requirements-lock.txt)
 [![PennyLane 0.45.1](https://img.shields.io/badge/PennyLane-0.45.1-blue)](requirements.txt)
@@ -235,15 +236,20 @@ The modules are kept as a flat set of scripts in the repository root. They impor
 
 ## Citation
 
-If you use this code or these results, please cite the repository. Citation metadata is in [`CITATION.cff`](CITATION.cff), and GitHub's "Cite this repository" button uses it.
+If you use this code or these results, please cite the archived version on Zenodo. Citation metadata is in [`CITATION.cff`](CITATION.cff), and GitHub's "Cite this repository" button uses it.
+
+- **Version 1.0.0:** [doi:10.5281/zenodo.24864893](https://doi.org/10.5281/zenodo.24864893)
+- **All versions** (always resolves to the latest): [doi:10.5281/zenodo.24864892](https://doi.org/10.5281/zenodo.24864892)
 
 ```bibtex
 @software{serik_qnn_2026,
-  author  = {Serik, Milis},
-  title   = {Quantum Noise, Circuit Depth and Trainability of a Variational Quantum Classifier},
-  year    = {2026},
-  version = {1.0.0},
-  url     = {https://github.com/waxyfx/QNN}
+  author    = {Serik, Milis},
+  title     = {Quantum Noise, Circuit Depth and Trainability of a Variational Quantum Classifier},
+  year      = {2026},
+  version   = {1.0.0},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24864893},
+  url       = {https://doi.org/10.5281/zenodo.24864893}
 }
 ```
 

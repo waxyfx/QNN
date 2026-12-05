@@ -1,6 +1,6 @@
 # Depolarizing Noise, Circuit Depth and Qubit Count in the Training of a Variational Quantum Classifier: A Reproducible Simulation Study
 
-<div align="center"><b>Milis Serik</b><br>Independent researcher<br><br>Code and data: https://github.com/waxyfx/QNN · Version 1.0.0</div>
+<div align="center"><b>Milis Serik</b><br>Independent researcher<br><br>DOI: https://doi.org/10.5281/zenodo.24864893 · Version 1.0.0<br>Code and data: https://github.com/waxyfx/QNN</div>
 
 **Keywords:** quantum machine learning; variational quantum circuits; quantum neural networks; barren plateaus; noise-induced barren plateaus; depolarizing noise; trainability; classical baseline
 
