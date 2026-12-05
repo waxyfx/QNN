@@ -2,7 +2,7 @@
 
 **A reproducible simulation study of how depolarizing noise, circuit depth and qubit count affect the training of a quantum neural network (QNN), compared with a parameter-matched classical neural network.**
 
-**Author:** Milis Serik, independent researcher · serikmels2009@gmail.com
+**Author:** Milis Serik, independent researcher
 
 [![Paper (PDF)](https://img.shields.io/badge/paper-PDF-blue)](Research_Paper_QNN_Noise_and_Circuit_Depth.pdf)
 [![Python 3.14](https://img.shields.io/badge/python-3.14-blue)](requirements-lock.txt)
