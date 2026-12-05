@@ -1,6 +1,6 @@
 # Depolarizing Noise, Circuit Depth and Qubit Count in the Training of a Variational Quantum Classifier: A Reproducible Simulation Study
 
-**Author:** waxyfx · **Code and data:** https://github.com/waxyfx/QNN · **Version:** 1.0.0
+<div align="center"><b>Milis Serik</b><br>Independent researcher · serikmels2009@gmail.com<br><br>Code and data: https://github.com/waxyfx/QNN · Version 1.0.0</div>
 
 **Keywords:** quantum machine learning; variational quantum circuits; quantum neural networks; barren plateaus; noise-induced barren plateaus; depolarizing noise; trainability; classical baseline
 
@@ -420,6 +420,10 @@ Noiseless gradient variance falls exponentially with qubit count (≈ 2<sup>−0
 A classical MLP with the same number of parameters was more accurate in every configuration (96.5 % vs 88.6 %), converged faster and trained orders of magnitude faster than the simulation. The QNN degraded less under input perturbations, which we attribute to its restricted function class rather than to any quantum effect. **We find no evidence of a quantum advantage on this task.**
 
 **Future work:** data re-uploading to raise the model's frequency content; gate-level and hardware-calibrated noise models with shot noise; trajectory or tensor-network simulators to extend noisy experiments beyond four qubits; ansätze with genuinely local light cones to test the local-cost prediction of [7]; per-model hyper-parameter tuning; and harder, non-linearly-separable datasets.
+
+## AI Assistance Disclosure
+
+The author defined the research topic and questions, the factors and parameter ranges to be studied (number of qubits, circuit depth, noise levels), the requirements for the dataset, the classical baseline, the number of random seeds and the statistical reporting, and the standards of scientific integrity for the study, and directed and approved the work in stages. The implementation of the code, the execution of the experiments, the statistical analysis, the figures and the drafting of this manuscript were carried out with the assistance of an AI system (Claude, Anthropic) working under the author's direction. All numerical results were produced by the code in the accompanying repository and can be reproduced from it; an automated test suite recomputes every number reported in this paper from the stored result files. The author is responsible for the content of this paper.
 
 ## References
 

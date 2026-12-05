@@ -2,6 +2,8 @@
 
 **A reproducible simulation study of how depolarizing noise, circuit depth and qubit count affect the training of a quantum neural network (QNN), compared with a parameter-matched classical neural network.**
 
+**Author:** Milis Serik, independent researcher · serikmels2009@gmail.com
+
 [![Paper (PDF)](https://img.shields.io/badge/paper-PDF-blue)](Research_Paper_QNN_Noise_and_Circuit_Depth.pdf)
 [![Python 3.14](https://img.shields.io/badge/python-3.14-blue)](requirements-lock.txt)
 [![PennyLane 0.45.1](https://img.shields.io/badge/PennyLane-0.45.1-blue)](requirements.txt)
@@ -236,8 +238,8 @@ The modules are kept as a flat set of scripts in the repository root. They impor
 If you use this code or these results, please cite the repository. Citation metadata is in [`CITATION.cff`](CITATION.cff), and GitHub's "Cite this repository" button uses it.
 
 ```bibtex
-@software{waxyfx_qnn_2026,
-  author  = {waxyfx},
+@software{serik_qnn_2026,
+  author  = {Serik, Milis},
   title   = {Quantum Noise, Circuit Depth and Trainability of a Variational Quantum Classifier},
   year    = {2026},
   version = {1.0.0},
@@ -246,6 +248,10 @@ If you use this code or these results, please cite the repository. Citation meta
 ```
 
 **Key references.** McClean et al., *Nat. Commun.* 9, 4812 (2018), [doi:10.1038/s41467-018-07090-4](https://doi.org/10.1038/s41467-018-07090-4) · Cerezo et al., *Nat. Commun.* 12, 1791 (2021), [doi:10.1038/s41467-021-21728-w](https://doi.org/10.1038/s41467-021-21728-w) · Wang et al., *Nat. Commun.* 12, 6961 (2021), [doi:10.1038/s41467-021-27045-6](https://doi.org/10.1038/s41467-021-27045-6). The full bibliography is in the paper.
+
+## AI assistance
+
+The author defined the research questions, the experimental factors and their ranges, the baseline and the statistical and integrity requirements, and directed the work in stages. The code, experiments, analysis, figures and manuscript were produced with the assistance of an AI system (Claude, Anthropic) under the author's direction. All numbers are produced by the code in this repository, and `tests/test_reported_numbers.py` recomputes every reported value from the stored results. See the "AI Assistance Disclosure" section of the paper.
 
 ## License
 

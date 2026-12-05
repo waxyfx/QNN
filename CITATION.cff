@@ -1,7 +1,4 @@
 # Citation metadata (Citation File Format 1.2.0, https://citation-file-format.github.io).
-# PLACEHOLDER: the author is currently given only by the GitHub handle. Before archiving
-# (e.g. on Zenodo), replace "alias" with "given-names" and "family-names" (and optionally
-# "orcid" and "affiliation") as the author wishes to be cited.
 cff-version: 1.2.0
 message: "If you use this code or these results, please cite them using the metadata from this file."
 type: software
@@ -13,8 +10,14 @@ abstract: >-
   perceptron on the Breast Cancer Wisconsin dataset. Includes code, all raw and
   aggregated results (200 training runs, 16 100 gradient samples), figures and a paper.
   All results were obtained by classical simulation; no quantum hardware was used.
+  The implementation, experiments and manuscript were produced with the assistance of
+  an AI system (Claude, Anthropic) under the author's direction; see the paper's
+  AI assistance disclosure.
 authors:
-  - alias: waxyfx
+  - given-names: Milis
+    family-names: Serik
+    affiliation: Independent researcher
+    email: serikmels2009@gmail.com
 version: 1.0.0
 date-released: 2026-11-30
 repository-code: "https://github.com/waxyfx/QNN"

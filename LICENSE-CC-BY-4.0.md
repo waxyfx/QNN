@@ -1,6 +1,6 @@
 # License for the paper, figures and data
 
-Copyright (c) 2026 waxyfx
+Copyright (c) 2026 Milis Serik
 
 The following parts of this repository are licensed under the
 **Creative Commons Attribution 4.0 International License (CC BY 4.0)**:
@@ -17,7 +17,7 @@ indicate if changes were made.
 Summary: https://creativecommons.org/licenses/by/4.0/
 Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 
-Suggested attribution: "waxyfx, *Quantum Noise, Circuit Depth and Trainability of a
+Suggested attribution: "Milis Serik, *Quantum Noise, Circuit Depth and Trainability of a
 Variational Quantum Classifier*, https://github.com/waxyfx/QNN, licensed under CC BY 4.0."
 
 The source code is licensed under the MIT License (see `LICENSE`).
